@@ -5,3 +5,7 @@ plugins {
 application {
     mainClass.set("no.nav.arbeidsgiver.toi.ApplicationKt")
 }
+
+dependencies {
+    implementation(project(":technical-libs:logging"))
+}

@@ -2,6 +2,7 @@ package no.nav.arbeidsgiver.toi.siste14avedtak
 
 import no.nav.arbeidsgiver.toi.logging.TeamLogLogger.Companion.teamlog
 import no.nav.arbeidsgiver.toi.logging.noClassLogger
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 
 private val log = noClassLogger()
@@ -12,7 +13,7 @@ fun main() {
     teamlog.info("Starter app. Dette er ment å logges til Team Logs. Hvis du ser dette i den ordinære apploggen er noe galt, og sensitive data kan havne i feil logg.")
 
 
-    RapidApplication.create(System.getenv()).also { rapidsConnection ->
+    (opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(System.getenv()) } ?: return).also { rapidsConnection ->
         Siste14aVedtakLytter(rapidsConnection)
     }.start()
 }

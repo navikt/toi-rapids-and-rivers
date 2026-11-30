@@ -10,6 +10,7 @@ import no.nav.arbeidsgiver.toi.livshendelser.rest.harAdressebeskyttelse
 import no.nav.arbeidsgiver.toi.livshendelser.rest.hentIssuerProperties
 import no.nav.arbeidsgiver.toi.logging.TeamLogLogger.Companion.teamlog
 import no.nav.arbeidsgiver.toi.logging.noClassLogger
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import no.nav.person.pdl.leesah.Personhendelse
 import no.nav.security.token.support.core.configuration.IssuerProperties
@@ -30,10 +31,11 @@ fun main() {
 
     try {
         lateinit var rapidIsAlive: () -> Boolean
-        val rapidsConnection =
+        val rapidsConnection = opprettRapidHvisJvmIkkeAvslutter {
             RapidApplication.create(System.getenv(), builder = { withHttpPort(9000) }, configure = { _, kafkarapid ->
                 rapidIsAlive = kafkarapid::isRunning
             })
+        } ?: return
         startApp(
             rapidsConnection,
             PdlKlient(env["PDL_URL"]!!, AccessTokenClient(env)),

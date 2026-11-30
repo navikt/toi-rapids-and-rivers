@@ -1,10 +1,11 @@
-package no.nav.arbeidsgiver.toi.ontologitjeneste
+package no.nav.arbeidsgiver.toi.logging
 
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 
-class ApplicationTest {
+class OpprettRapidTest {
+
     @Test
     fun `returnerer rapid når opprettelsen lykkes`() {
         assertThat(opprettRapidHvisJvmIkkeAvslutter { "rapid" }).isEqualTo("rapid")

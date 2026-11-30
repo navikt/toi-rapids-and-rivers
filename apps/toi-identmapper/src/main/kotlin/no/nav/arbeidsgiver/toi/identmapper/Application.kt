@@ -1,17 +1,20 @@
 package no.nav.arbeidsgiver.toi.identmapper
 
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import javax.sql.DataSource
 
 private val env = System.getenv()
 
-fun main() = startApp(
-    env["PDL_URL"]!!,
-    env["NAIS_CLUSTER_NAME"]!!,
-    hentDatabasekonfigurasjon(env),
-    rapidsConnection()
-)
+fun main() {
+    startApp(
+        env["PDL_URL"]!!,
+        env["NAIS_CLUSTER_NAME"]!!,
+        hentDatabasekonfigurasjon(env),
+        rapidsConnection() ?: return
+    )
+}
 
 fun startApp(
     pdlUrl: String,
@@ -56,7 +59,7 @@ fun startApp(
     }.start()
 }
 
-fun rapidsConnection() = RapidApplication.create(System.getenv())
+fun rapidsConnection() = opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(System.getenv()) }
 
 internal fun configureAvroSecurityWhitelist() {
     System.setProperty("org.apache.avro.SERIALIZABLE_PACKAGES", "no.nav.person.pdl.aktor.v2")

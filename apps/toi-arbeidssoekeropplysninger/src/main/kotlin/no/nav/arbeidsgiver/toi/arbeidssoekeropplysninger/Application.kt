@@ -5,6 +5,7 @@ import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import no.nav.arbeidsgiver.toi.logging.TeamLogLogger.Companion.teamlog
 import no.nav.arbeidsgiver.toi.logging.noClassLogger
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import org.flywaydb.core.Flyway
 import java.net.http.HttpClient
@@ -22,7 +23,7 @@ fun main() {
     val dataSource = databaseConfig.lagDatasource()
     val repository = Repository(dataSource)
 
-    RapidApplication.create(System.getenv()).apply {
+    (opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(System.getenv()) } ?: return).apply {
         ArbeidssoekeropplysningerBehovLytter(this, repository)
         ArbeidssoekerperiodeRapidLytter(this, repository)
 

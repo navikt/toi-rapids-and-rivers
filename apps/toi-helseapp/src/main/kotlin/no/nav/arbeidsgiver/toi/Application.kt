@@ -3,6 +3,7 @@ package no.nav.arbeidsgiver.toi
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
 import kotlinx.coroutines.*
 import kotlinx.coroutines.time.delay
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import org.apache.kafka.clients.CommonClientConfigs
 import org.apache.kafka.clients.consumer.ConsumerConfig
@@ -24,7 +25,7 @@ fun main() {
         var offsetJob: Job? = null
         var eventSjekkJob: Job? = null
         val envs = System.getenv()
-        RapidApplication.create(envs)
+        (opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(envs) } ?: return)
             .apply {
                 register(
                     object : RapidsConnection.StatusListener {

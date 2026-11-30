@@ -1,6 +1,7 @@
 package no.nav.toi.stilling.indekser
 
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import no.nav.pam.stilling.ext.avro.Ad
 import no.nav.toi.stilling.indekser.eksternLytter.EksternStillingLytter
@@ -21,7 +22,7 @@ fun main() {
     val env = System.getenv()
     log.info("Starter app.")
 
-    startApp(rapidsConnection(env), env)
+    startApp(rapidsConnection(env) ?: return, env)
 }
 
 fun Map<String, String>.variable(felt: String) = this[felt] ?: error("$felt er ikke angitt")
@@ -132,16 +133,18 @@ private fun uncaughtExceptionHandler(thread: Thread, err: Throwable) {
     Liveness.kill("Det skjedde en feil i tråden ${thread.name}: ${err.message}", err)
 }
 
-fun rapidsConnection(env: MutableMap<String, String>): RapidsConnection {
-    return RapidApplication.create(
-            env = env,
-            builder = {
-                withKtorModule {
-                    configureRouting()
-                }
-            },
-        configure = { _, kafkarapid -> rapidIsAlive = kafkarapid::isRunning }
-    )
+fun rapidsConnection(env: MutableMap<String, String>): RapidsConnection? {
+    return opprettRapidHvisJvmIkkeAvslutter {
+        RapidApplication.create(
+                env = env,
+                builder = {
+                    withKtorModule {
+                        configureRouting()
+                    }
+                },
+            configure = { _, kafkarapid -> rapidIsAlive = kafkarapid::isRunning }
+        )
+    }
 }
 
 
