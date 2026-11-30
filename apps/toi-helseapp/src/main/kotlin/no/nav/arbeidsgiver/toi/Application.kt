@@ -78,7 +78,6 @@ suspend fun sjekkOffsets(envs: Map<String, String>) {
         "toi-arbeidsgiver-notifikasjon" to "toi-arbeidsgiver-notifikasjon-rapid-1",
         "rekrutteringsbistand-stilling-api" to "rekrutteringsbistand-stilling-rapidconsumer-2",
         "presenterte-kandidagter-api" to "presenterte-kandidagter-api-rapidconsumer-1",
-        "foresporsel-om-deling-av-cv-api" to "foresporsel-om-deling-av-cv-api-rapidconsumer-1",
         "rekrutteringsbistand-statistikk-api" to "rekrutteringsbistand-statistikk-api-rapidconsumer-2",
         "toi-livshendelse"  to "toi-livshendelse-rapidconsumer-1",
         "toi-kvp" to "toi-kvp-rapidconsumer-4",
