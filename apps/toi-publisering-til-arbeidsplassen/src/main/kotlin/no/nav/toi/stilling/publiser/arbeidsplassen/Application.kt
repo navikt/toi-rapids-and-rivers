@@ -4,6 +4,7 @@ import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.kotlinModule
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -19,14 +20,14 @@ fun main() {
     val importApiBaseUrl = URI(env.getValue("IMPORT_API_BASE_URL") ?: error("IMPORT_API_BASE_URL mangler"))
     val token = env.getValue("ARBEIDSPLASSEN_IMPORTAPI_TOKEN") ?: error("ARBEIDSPLASSEN_IMPORTAPI_TOKEN mangler")
     val arbeidsplassenRestKlient = ArbeidsplassenRestKlientImpl(importApiBaseUrl, token)
-    startApp(rapidsConnection(env), arbeidsplassenRestKlient)
+    startApp(rapidsConnection(env) ?: return, arbeidsplassenRestKlient)
 }
 
 fun startApp(rapid: RapidsConnection, arbeidsplassenRestKlient: ArbeidsplassenRestKlient) = rapid.also {
     StillingTilArbeidsplassenLytter(rapid, arbeidsplassenRestKlient)
 }.start()
 
-fun rapidsConnection(env: MutableMap<String, String>) = RapidApplication.create(env)
+fun rapidsConnection(env: MutableMap<String, String>) = opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(env) }
 
 val Any.log: Logger
     get() = LoggerFactory.getLogger(this::class.java)

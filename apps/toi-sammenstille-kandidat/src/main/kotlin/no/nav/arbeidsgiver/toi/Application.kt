@@ -6,6 +6,7 @@ import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import no.nav.arbeidsgiver.toi.log
 import no.nav.arbeidsgiver.toi.logging.TeamLogLogger.Companion.teamlog
 import no.nav.arbeidsgiver.toi.logging.noClassLogger
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import org.slf4j.LoggerFactory
 import javax.sql.DataSource
@@ -68,9 +69,9 @@ fun main() {
     val passordForRepublisering = System.getenv("PASSORD_FOR_REPUBLISERING")
         ?: throw Exception("PASSORD_FOR_REPUBLISERING kunne ikke hentes fra kubernetes secrets")
 
-    startApp(rapidsConnection(), datasource(), 9000, passordForRepublisering)
+    startApp(rapidsConnection() ?: return, datasource(), 9000, passordForRepublisering)
 }
 
 fun datasource() = DatabaseKonfigurasjon(System.getenv()).lagDatasource()
 
-fun rapidsConnection() = RapidApplication.create(System.getenv())
+fun rapidsConnection() = opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(System.getenv()) }

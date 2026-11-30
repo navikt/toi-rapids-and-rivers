@@ -3,6 +3,7 @@ package no.nav.arbeidsgiver.toi.oppfolgingsperiode
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
 import no.nav.arbeidsgiver.toi.logging.TeamLogLogger.Companion.teamlog
 import no.nav.arbeidsgiver.toi.logging.noClassLogger
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import org.apache.kafka.common.config.SslConfigs
 import org.apache.kafka.common.serialization.Serdes
@@ -27,7 +28,7 @@ fun main() {
 }
 
 fun startApp(envs: Map<String, String>) {
-    RapidApplication.create(envs).also { rapidsConnection ->
+    (opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(envs) } ?: return).also { rapidsConnection ->
         rapidsConnection.register(object: RapidsConnection.StatusListener {
             override fun onStartup(rapidsConnection: RapidsConnection) {
                 val startTid = Instant.now()

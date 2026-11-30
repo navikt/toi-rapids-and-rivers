@@ -10,6 +10,7 @@ application {
 val jackson3Version = "3.2.4"
 val jsonUnitVersion = "6.3.0"
 dependencies {
+    implementation(project(":technical-libs:logging"))
     testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.4"))
 
     implementation("org.apache.avro:avro:1.12.2")

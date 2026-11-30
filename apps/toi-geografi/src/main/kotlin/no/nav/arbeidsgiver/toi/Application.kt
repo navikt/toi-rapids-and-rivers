@@ -5,6 +5,7 @@ import no.nav.arbeidsgiver.toi.geografi.GeografiKlient
 import no.nav.arbeidsgiver.toi.geografi.PostDataKlient
 import no.nav.arbeidsgiver.toi.logging.TeamLogLogger.Companion.teamlog
 import no.nav.arbeidsgiver.toi.logging.noClassLogger
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 
 private val log = noClassLogger()
@@ -15,7 +16,7 @@ fun main() {
     teamlog.info("Starter app. Dette er ment å logges til Team Logs. Hvis du ser dette i den ordinære apploggen er noe galt, og sensitive data kan havne i feil logg.")
 
     val env = System.getenv()
-    startApp(RapidApplication.create(env), env["PAM_GEOGRAFI_URL"] ?: throw Exception("Mangler PAM_GEOGRAFI_URL"))
+    startApp(opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(env) } ?: return, env["PAM_GEOGRAFI_URL"] ?: throw Exception("Mangler PAM_GEOGRAFI_URL"))
 }
 
 fun startApp(rapidsConnection: RapidsConnection, pamGeografiUrl: String) = rapidsConnection.also {

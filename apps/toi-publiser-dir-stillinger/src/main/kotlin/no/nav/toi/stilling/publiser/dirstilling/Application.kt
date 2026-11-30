@@ -1,6 +1,7 @@
 package no.nav.toi.stilling.publiser.dirstilling
 
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import org.apache.kafka.clients.producer.KafkaProducer
 import org.slf4j.Logger
@@ -12,7 +13,7 @@ fun main() {
     log.info("Starter app.")
 
     val env = System.getenv()
-    startApp(rapidsConnection(env), env)
+    startApp(rapidsConnection(env) ?: return, env)
 }
 
 fun startApp(rapid: RapidsConnection, env: Map<String, String>) = rapid.also {
@@ -21,7 +22,7 @@ fun startApp(rapid: RapidsConnection, env: Map<String, String>) = rapid.also {
     PubliserStillingLytter(rapid, dirstillingProducer, publiseringTopic)
 }.start()
 
-fun rapidsConnection(env: MutableMap<String, String>) = RapidApplication.create(env)
+fun rapidsConnection(env: MutableMap<String, String>) = opprettRapidHvisJvmIkkeAvslutter { RapidApplication.create(env) }
 
 val Any.log: Logger
     get() = LoggerFactory.getLogger(this::class.java)

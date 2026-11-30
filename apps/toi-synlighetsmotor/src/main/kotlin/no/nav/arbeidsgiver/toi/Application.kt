@@ -11,6 +11,7 @@ import no.nav.arbeidsgiver.toi.rest.Rolle
 import no.nav.arbeidsgiver.toi.rest.evaluerKandidatFraContext
 import no.nav.arbeidsgiver.toi.rest.evaluerKandidatFraContextGet
 import no.nav.arbeidsgiver.toi.rest.hentIssuerProperties
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 import no.nav.security.token.support.core.configuration.IssuerProperties
 
@@ -61,9 +62,11 @@ fun main() {
     val repository = Repository(datasource)
 
     lateinit var rapidIsAlive: () -> Boolean
-    val rapidsConnection = RapidApplication.create(env, configure = { _, kafkarapid ->
-        rapidIsAlive = kafkarapid::isRunning
-    }).apply {
+    val rapidsConnection = (opprettRapidHvisJvmIkkeAvslutter {
+        RapidApplication.create(env, configure = { _, kafkarapid ->
+            rapidIsAlive = kafkarapid::isRunning
+        })
+    } ?: return).apply {
         this.register(object : RapidsConnection.StatusListener {
             override fun onStartup(rapidsConnection: RapidsConnection) {
                 repository.kjørFlywayMigreringer()

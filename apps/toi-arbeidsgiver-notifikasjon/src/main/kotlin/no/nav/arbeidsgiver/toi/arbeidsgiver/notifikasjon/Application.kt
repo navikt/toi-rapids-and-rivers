@@ -5,6 +5,7 @@ import tools.jackson.module.kotlin.jacksonObjectMapper
 import io.javalin.Javalin
 import no.nav.arbeidsgiver.toi.logging.TeamLogLogger.Companion.teamlog
 import no.nav.arbeidsgiver.toi.logging.noClassLogger
+import no.nav.arbeidsgiver.toi.logging.opprettRapidHvisJvmIkkeAvslutter
 import no.nav.helse.rapids_rivers.RapidApplication
 
 private val log = noClassLogger()
@@ -46,9 +47,11 @@ fun main() {
     )
 
     lateinit var rapidIsAlive: () -> Boolean
-    val rapidsConnection = RapidApplication.create(env, configure = { _, kafkaRapid ->
-        rapidIsAlive = kafkaRapid::isRunning
-    })
+    val rapidsConnection = opprettRapidHvisJvmIkkeAvslutter {
+        RapidApplication.create(env, configure = { _, kafkaRapid ->
+            rapidIsAlive = kafkaRapid::isRunning
+        })
+    } ?: return
 
     startApp(notifikasjonKlient, rapidsConnection, rapidIsAlive)
 }
