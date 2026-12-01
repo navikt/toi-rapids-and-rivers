@@ -27,7 +27,8 @@ private val uinteressanteHendelser = listOf(
     "workopinvitasjon",
     "workopSvarOgStatus",
     "rekrutteringstreffinvitasjon",
-    "rekrutteringstreffSvarOgStatus"
+    "rekrutteringstreffSvarOgStatus",
+    "samtykke-til-deling-av-cv-trukket" // Skjer veldig sporadisk, så ikke interessant for varsling
 )
 private val uinteressanteHendelsePrefikser = listOf("kandidat_v2.")
 private val hendelserSomIkkeSendesLenger = listOf<String>()
