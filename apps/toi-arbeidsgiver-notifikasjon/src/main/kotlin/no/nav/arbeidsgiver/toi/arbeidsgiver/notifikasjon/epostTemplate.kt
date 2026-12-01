@@ -3,7 +3,6 @@ package no.nav.arbeidsgiver.toi.arbeidsgiver.notifikasjon
 import io.micrometer.core.instrument.util.StringEscapeUtils
 
 const val TITTEL = "{tittel}"
-const val TEKST = "{tekst}"
 const val AVSENDER = "{avsender}"
 
 val epostTemplate = """
@@ -16,7 +15,6 @@ val epostTemplate = """
         <body style='font-family: sans-serif; padding: 40px 20px; color: #23262a; mso-line-height-rule: exactly;'>
             <h1 style='font-size: 32px; font-weight: bold'>Hei.</h1>
             <p>Vi har funnet nye kandidater for deg til stillingen: <b id='stillingstittel'>$TITTEL</b>.</p>
-            <p style='white-space: pre-wrap; margin-top: 32px; margin-bottom: 32px' id='tekst'>$TEKST</p>
             <h3 style='font-size: 16px'>For å se kandidatene dine</h3>
             <div style='border: 16px solid #f2f3f5; border-radius: 12px; background-color: #f2f3f5;'>
                 <p style='margin-top: 0'>For å se oversendte CV-er må du logge inn på &quot;Min side – arbeidsgiver&quot; på Nav sin nettside. Finn kandidater for dine stillinger der.  </p>
@@ -56,10 +54,9 @@ val epostTemplate = """
     </html>
 """.trimIndent()
 
-fun lagEpostBody(tittel: String, tekst: String, avsender: String): String {
+fun lagEpostBody(tittel: String, avsender: String): String {
     return epostTemplate
         .replace(TITTEL, tittel.htmlEscape())
-        .replace(TEKST, tekst.htmlEscape())
         .replace(AVSENDER, avsender)
         .oneLiner()
 }
