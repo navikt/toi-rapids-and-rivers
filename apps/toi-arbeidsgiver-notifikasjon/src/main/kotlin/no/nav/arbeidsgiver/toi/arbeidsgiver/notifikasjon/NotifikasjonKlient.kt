@@ -109,7 +109,6 @@ class NotifikasjonKlient(
 
         val epostBody = lagEpostBody(
             tittel = stillingstittel,
-            tekst = meldingTilArbeidsgiver,
             avsender = avsender
         )
 
