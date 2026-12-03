@@ -2,6 +2,7 @@
 build
 .gradle
 bin
+.kotlin
 
 # Følgende er generert av nav-pilot. Team Toi sin policy per juli 2026 er at vi ikke comitter disse filene, fordi
 # utviklere kan ønske å ha ulike AI-agent konfigurasjoner lokalt.
