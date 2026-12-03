@@ -4,6 +4,7 @@ import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.kotlinModule
 import no.nav.toi.TestRapid
+import no.nav.toi.stilling.publiser.arbeidsplassen.dto.Location
 import no.nav.toi.stilling.publiser.arbeidsplassen.dto.RapidHendelse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -42,19 +43,129 @@ class RapidTest {
         }
     }
 
+    @Test
+    fun `Stilling med bare land som lokasjon blir ikke publisert og kaster ikke`() {
+        val klient = ArbeidsplassenRestKlientMock()
+        testProgramMedHendelse(rapidHendelse(locationList = lokasjonMedBareLand), klient) {
+            assertThat(size).isEqualTo(0)
+        }
+        assertThat(klient.publiserteStillinger).isEmpty()
+        assertThat(klient.avpubliserteStillinger).isEmpty()
+    }
+
+    @Test
+    fun `Stilling uten lokasjoner blir ikke publisert`() {
+        val klient = ArbeidsplassenRestKlientMock()
+        testProgramMedHendelse(rapidHendelse(locationList = "[]"), klient) {}
+        assertThat(klient.publiserteStillinger).isEmpty()
+    }
+
+    @Test
+    fun `Stilling med postnummer blir publisert`() {
+        val klient = ArbeidsplassenRestKlientMock()
+        testProgramMedHendelse(rapidHendelse(locationList = lokasjonMedPostnummer), klient) {}
+        assertThat(klient.publiserteStillinger.map { it.reference })
+            .containsExactly("123e4567-e89b-12d3-a456-426614174000")
+    }
+
+    @Test
+    fun `Stilling med bare fylke og kommune blir publisert`() {
+        val klient = ArbeidsplassenRestKlientMock()
+        testProgramMedHendelse(rapidHendelse(locationList = lokasjonMedFylkeOgKommune), klient) {}
+        assertThat(klient.publiserteStillinger.map { it.reference })
+            .containsExactly("123e4567-e89b-12d3-a456-426614174000")
+    }
+
+    @Test
+    fun `Inaktiv stilling med bare land som lokasjon blir avpublisert`() {
+        val klient = ArbeidsplassenRestKlientMock()
+        testProgramMedHendelse(rapidHendelse(status = "INACTIVE", locationList = lokasjonMedBareLand), klient) {}
+        assertThat(klient.publiserteStillinger).isEmpty()
+        assertThat(klient.avpubliserteStillinger.map { it.reference })
+            .containsExactly("123e4567-e89b-12d3-a456-426614174000")
+    }
+
+    @Test
+    fun `harGyldigLokasjon krever postnummer, fylke eller kommune`() {
+        assertThat(harGyldigLokasjon(emptyList())).isFalse()
+        assertThat(harGyldigLokasjon(listOf(Location(country = "NORGE")))).isFalse()
+        assertThat(harGyldigLokasjon(listOf(Location(postalCode = " ", county = "", municipal = null, country = "NORGE")))).isFalse()
+        assertThat(harGyldigLokasjon(listOf(Location(postalCode = "0150")))).isTrue()
+        assertThat(harGyldigLokasjon(listOf(Location(county = "VESTFOLD")))).isTrue()
+        assertThat(harGyldigLokasjon(listOf(Location(municipal = "FÆRDER")))).isTrue()
+        assertThat(harGyldigLokasjon(listOf(Location(country = "NORGE"), Location(postalCode = "0150")))).isTrue()
+    }
+
     private fun testProgramMedHendelse(
         hendelse: String,
+        klient: ArbeidsplassenRestKlient = ArbeidsplassenRestKlientMock(),
         assertion: TestRapid.RapidInspector.() -> Unit,
     ) {
         val rapid = TestRapid()
 
-        startApp(rapid, ArbeidsplassenRestKlientMock())
+        startApp(rapid, klient)
 
         rapid.sendTestMessage(hendelse)
         rapid.inspektør.assertion()
     }
 
-    private val rapidHendelse =
+    private val lokasjonMedFylkeOgKommune =
+        """
+            [
+                {
+                    "address": null,
+                    "postalCode": null,
+                    "county": "VESTFOLD",
+                    "municipal": "FÆRDER",
+                    "municipalCode": "3911",
+                    "city": null,
+                    "country": "NORGE",
+                    "latitude": null,
+                    "longitude": null
+                }
+            ]
+        """.trimIndent()
+
+    private val lokasjonMedPostnummer =
+        """
+            [
+                {
+                    "address": "Testveien 1",
+                    "postalCode": "0150",
+                    "county": null,
+                    "municipal": null,
+                    "municipalCode": null,
+                    "city": "OSLO",
+                    "country": "NORGE",
+                    "latitude": null,
+                    "longitude": null
+                }
+            ]
+        """.trimIndent()
+
+    private val lokasjonMedBareLand =
+        """
+            [
+                {
+                    "address": null,
+                    "postalCode": null,
+                    "county": null,
+                    "municipal": null,
+                    "municipalCode": null,
+                    "city": null,
+                    "country": "NORGE",
+                    "latitude": null,
+                    "longitude": null
+                }
+            ]
+        """.trimIndent()
+
+    private val rapidHendelse = rapidHendelse()
+
+    private fun rapidHendelse(
+        status: String = "ACTIVE",
+        locationList: String = lokasjonMedFylkeOgKommune,
+    ) =
         """
             {
                 "stillingsId": "123e4567-e89b-12d3-a456-426614174000",
@@ -88,19 +199,7 @@ class RapidTest {
                             "publicName": "Testarbeidsgiver AS",
                             "orgform": "AS"
                         },
-                        "locationList": [
-                            {
-                                "address": null,
-                                "postalCode": null,
-                                "county": "VESTFOLD",
-                                "municipal": "FÆRDER",
-                                "municipalCode": "3911",
-                                "city": null,
-                                "country": "NORGE",
-                                "latitude": null,
-                                "longitude": null
-                            }
-                        ],
+                        "locationList": $locationList,
                         "categoryList": [
                         {
                             "categoryType": "JANZZ",
@@ -151,7 +250,7 @@ class RapidTest {
                     "opprettetAv": "pam-rekrutteringsbistand",
                     "sistEndret": "2023-01-02T12:00:00Z",
                     "sistEndretAv": "pam-rekrutteringsbistand",
-                    "status": "ACTIVE"
+                    "status": "$status"
                 },
                 "@event_name": "publiserEllerAvpubliserTilArbeidsplassen"
             }
