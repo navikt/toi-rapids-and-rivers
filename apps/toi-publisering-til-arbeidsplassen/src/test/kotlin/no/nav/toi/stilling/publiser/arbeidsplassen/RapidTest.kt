@@ -44,7 +44,7 @@ class RapidTest {
     }
 
     @Test
-    fun `Stilling med bare land som lokasjon blir ikke publisert og kaster ikke`() {
+    fun `Stilling med bare Norge som lokasjon blir ikke publisert og kaster ikke`() {
         val klient = ArbeidsplassenRestKlientMock()
         testProgramMedHendelse(rapidHendelse(locationList = lokasjonMedBareLand), klient) {
             assertThat(size).isEqualTo(0)
@@ -77,7 +77,15 @@ class RapidTest {
     }
 
     @Test
-    fun `Inaktiv stilling med bare land som lokasjon blir avpublisert`() {
+    fun `Stilling med bare utenlandsk land som lokasjon blir publisert`() {
+        val klient = ArbeidsplassenRestKlientMock()
+        testProgramMedHendelse(rapidHendelse(locationList = lokasjonMedBareLand("SVERIGE")), klient) {}
+        assertThat(klient.publiserteStillinger.map { it.reference })
+            .containsExactly("123e4567-e89b-12d3-a456-426614174000")
+    }
+
+    @Test
+    fun `Inaktiv stilling med bare Norge som lokasjon blir avpublisert`() {
         val klient = ArbeidsplassenRestKlientMock()
         testProgramMedHendelse(rapidHendelse(status = "INACTIVE", locationList = lokasjonMedBareLand), klient) {}
         assertThat(klient.publiserteStillinger).isEmpty()
@@ -86,14 +94,22 @@ class RapidTest {
     }
 
     @Test
-    fun `harGyldigLokasjon krever postnummer, fylke eller kommune`() {
+    fun `harGyldigLokasjon krever postnummer, fylke, kommune eller utenlandsk land på første lokasjon`() {
         assertThat(harGyldigLokasjon(emptyList())).isFalse()
         assertThat(harGyldigLokasjon(listOf(Location(country = "NORGE")))).isFalse()
+        assertThat(harGyldigLokasjon(listOf(Location(country = "norway")))).isFalse()
+        assertThat(harGyldigLokasjon(listOf(Location(country = "NO")))).isFalse()
         assertThat(harGyldigLokasjon(listOf(Location(postalCode = " ", county = "", municipal = null, country = "NORGE")))).isFalse()
         assertThat(harGyldigLokasjon(listOf(Location(postalCode = "0150")))).isTrue()
         assertThat(harGyldigLokasjon(listOf(Location(county = "VESTFOLD")))).isTrue()
         assertThat(harGyldigLokasjon(listOf(Location(municipal = "FÆRDER")))).isTrue()
-        assertThat(harGyldigLokasjon(listOf(Location(country = "NORGE"), Location(postalCode = "0150")))).isTrue()
+        assertThat(harGyldigLokasjon(listOf(Location(country = "SVERIGE")))).isTrue()
+    }
+
+    @Test
+    fun `harGyldigLokasjon sjekker bare første lokasjon`() {
+        assertThat(harGyldigLokasjon(listOf(Location(country = "Norge"), Location(postalCode = "0150")))).isFalse()
+        assertThat(harGyldigLokasjon(listOf(Location(postalCode = "0150"), Location(country = "Norge")))).isTrue()
     }
 
     private fun testProgramMedHendelse(
@@ -143,7 +159,9 @@ class RapidTest {
             ]
         """.trimIndent()
 
-    private val lokasjonMedBareLand =
+    private val lokasjonMedBareLand = lokasjonMedBareLand("NORGE")
+
+    private fun lokasjonMedBareLand(land: String) =
         """
             [
                 {
@@ -153,7 +171,7 @@ class RapidTest {
                     "municipal": null,
                     "municipalCode": null,
                     "city": null,
-                    "country": "NORGE",
+                    "country": "$land",
                     "latitude": null,
                     "longitude": null
                 }

@@ -36,7 +36,7 @@ class StillingTilArbeidsplassenLytter(
         val arbeidsplassenStilling = konverterTilArbeidsplassenStilling(stilling)
         if (stilling.status.uppercase() == "ACTIVE" && stilling.innhold.privacy == "SHOW_ALL") {
             if (!harGyldigLokasjon(arbeidsplassenStilling.locationList)) {
-                log.error("Publiserer ikke stilling ${stilling.stillingsId} til Arbeidsplassen: stillingen mangler lokasjon med postnummer, fylke eller kommune")
+                log.error("Publiserer ikke stilling ${stilling.stillingsId} til Arbeidsplassen: første lokasjon mangler postnummer, fylke og kommune og er ikke i utlandet")
                 return
             }
             arbeidsplassenRestKlient.publiserStilling(arbeidsplassenStilling)
@@ -47,8 +47,15 @@ class StillingTilArbeidsplassenLytter(
 }
 
 /**
- * Arbeidsplassen avviser stillinger der ingen lokasjon har postnummer, fylke eller kommune
- * (f.eks. når lokasjonen bare er landet).
+ * Speiler valideringen i navikt/pam-import-api (`TransferLogService.validate`): bare første lokasjon
+ * sjekkes, og den må ha postnummer, fylke eller kommune, eller ha et utenlandsk land.
  */
-internal fun harGyldigLokasjon(locationList: List<Location>): Boolean =
-    locationList.any { !it.postalCode.isNullOrBlank() || !it.county.isNullOrBlank() || !it.municipal.isNullOrBlank() }
+internal fun harGyldigLokasjon(locationList: List<Location>): Boolean {
+    val første = locationList.firstOrNull() ?: return false
+    val land = første.country
+    val erUtland = !land.isNullOrBlank() && land.uppercase() !in listOf("NORGE", "NOREG", "NORWAY", "NO")
+    return !første.postalCode.isNullOrBlank() ||
+        !første.county.isNullOrBlank() ||
+        !første.municipal.isNullOrBlank() ||
+        erUtland
+}
