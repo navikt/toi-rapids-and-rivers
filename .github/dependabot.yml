@@ -5,6 +5,10 @@ registries:
   nav-speil:
     type: maven-repository
     url: https://github-package-registry-mirror.gc.nav.no/cached/maven-release
+  # io.confluent:kafka-avro-serializer finnes bare her. Repoet er deklarert i buildSrc, som Dependabot ikke leser.
+  confluent:
+    type: maven-repository
+    url: https://packages.confluent.io/maven/
 updates:
   - package-ecosystem: "gradle"
     # Rot-bygget dekker alle subprosjekter i settings.gradle.kts, buildSrc/build.gradle.kts og gradle/libs.versions.toml.
@@ -12,6 +16,7 @@ updates:
     directory: "/"
     registries:
       - nav-speil
+      - confluent
     schedule:
       interval: "daily"
       time: "01:30"

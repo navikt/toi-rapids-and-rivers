@@ -20,4 +20,5 @@ junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", vers
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
-rapids-and-rivers = { module = "com.github.navikt.rapids-and-rivers:rapids-and-rivers", version.ref = "rapids-and-rivers" }
+# Rotmodulen publiseres som com.github.navikt, undermodulene som com.github.navikt.rapids-and-rivers
+rapids-and-rivers = { module = "com.github.navikt:rapids-and-rivers", version.ref = "rapids-and-rivers" }
