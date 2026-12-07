@@ -14,12 +14,17 @@ class EpostTemplateTest {
 
     @Test
     fun `GET-kall mot template returnerer en statisk HTML-mal for e-poster som brukes mot arbeidsgivere`() {
-        opprettJavalin { true }
+        // Port 0 gir en ledig port, så testen ikke kolliderer med andre apper som bygges samtidig
+        val javalin = opprettJavalin(rapidIsAlive = { true }, port = 0)
 
-        val response = HttpClient.newHttpClient().send(
-            HttpRequest.newBuilder(URI.create("http://localhost:8301/template")).GET().build(),
-            HttpResponse.BodyHandlers.ofString()
-        )
+        val response = try {
+            HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create("http://localhost:${javalin.port()}/template")).GET().build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+        } finally {
+            javalin.stop()
+        }
 
         assertThat(response.statusCode()).isEqualTo(200)
         assertThat(response.body()).isEqualTo(epostTemplate)
