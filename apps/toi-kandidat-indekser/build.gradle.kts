@@ -6,7 +6,7 @@ application {
     mainClass.set("no.nav.arbeidsgiver.toi.kandidat.indekser.ApplicationKt")
 }
 
-val pamAnsettelseskodeverkVersion = "1.18"
+val pamAnsettelseskodeverkVersion = "1.20200211-51632ec4"
 val jackson3Version = "3.2.4"
 val jsonUnitVersion = "6.3.0"
 dependencies {
