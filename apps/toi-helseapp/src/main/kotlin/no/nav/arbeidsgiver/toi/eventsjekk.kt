@@ -23,14 +23,13 @@ private val uinteressanteHendelser = listOf(
     "republisert",
     "reindekserDirektemeldtStilling",
     "adressebeskyttelse",
-    "aktivitetskort-feil-rekrutteringstreff",
     "workopinvitasjon",
     "workopSvarOgStatus",
     "rekrutteringstreffinvitasjon",
     "rekrutteringstreffSvarOgStatus",
     "samtykke-til-deling-av-cv-trukket" // Skjer veldig sporadisk, så ikke interessant for varsling
 )
-private val uinteressanteHendelsePrefikser = listOf("kandidat_v2.")
+private val uinteressanteHendelsePrefikser = listOf("kandidat_v2.", "aktivitetskort-feil-")
 private val hendelserSomIkkeSendesLenger = listOf<String>()
 private val objectMapper = jacksonObjectMapper()
 
