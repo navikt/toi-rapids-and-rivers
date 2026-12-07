@@ -3,6 +3,7 @@ package no.nav.arbeidsgiver.toi.ontologitjeneste
 import com.github.navikt.tbd_libs.rapids_and_rivers.isMissingOrNull
 import no.nav.toi.TestRapid
 import com.github.tomakehurst.wiremock.WireMockServer
+import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import org.assertj.core.api.Assertions
 import org.assertj.core.api.Assertions.assertThat
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.*
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OntologiTest {
-    private val wireMock = WireMockServer(8082)
+    private val wireMock = WireMockServer(options().dynamicPort())
 
     @BeforeAll
     fun setup() {
@@ -122,7 +123,7 @@ class OntologiTest {
     @Test
     fun `legg på et eller annet svar om første behov er ontologi`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(behovsMelding(behovListe = """["ontologi"]"""))
 
@@ -134,7 +135,7 @@ class OntologiTest {
     @Test
     fun `ikke les melding om melding mangler stillingstittel`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage("""
             {
@@ -151,7 +152,7 @@ class OntologiTest {
     @Test
     fun `ikke les melding om melding mangler kompetanse`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage("""
             {
@@ -168,7 +169,7 @@ class OntologiTest {
     @Test
     fun `ikke legg på svar om andre behov enn ontologi som ikke er løst`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(behovsMelding(behovListe = """["noeannet", "ontologi"]"""))
 
@@ -180,7 +181,7 @@ class OntologiTest {
     @Test
     fun `legg på svar om behov nummer 2 er ontologi, dersom første behov har en løsning`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(
             behovsMelding(
@@ -197,7 +198,7 @@ class OntologiTest {
     @Test
     fun `ikke legg på svar om behov er en tom liste`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(behovsMelding(behovListe = "[]"))
 
@@ -209,7 +210,7 @@ class OntologiTest {
     @Test
     fun `legg på svar om behov nummer 2 er ontologi, dersom første behov har en løsning med null-verdi`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
         testRapid.sendTestMessage(
             behovsMelding(
                 behovListe = """["noeannet", "ontologi"]""",
@@ -226,7 +227,7 @@ class OntologiTest {
     @Test
     fun `ikke legg på svar om svar allerede er lagt på med null-verdi`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
         testRapid.sendTestMessage(
             behovsMelding(
                 behovListe = """["ontologi"]""",
@@ -240,7 +241,7 @@ class OntologiTest {
     @Test
     fun `ikke legg på svar om svar allerede er lagt på`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(
             behovsMelding(
@@ -262,7 +263,7 @@ class OntologiTest {
     @Test
     fun `Legg til korrekt stillingstittel-synonymer på populert melding`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(behovsMelding(behovListe = """["ontologi"]"""))
 
@@ -283,7 +284,7 @@ class OntologiTest {
     @Test
     fun `Legg til korrekt kompetanse-synonymer på populert melding`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(behovsMelding(behovListe = """["ontologi"]"""))
 
@@ -304,7 +305,7 @@ class OntologiTest {
     @Test
     fun `Om ontologien returnerer 500 skal vi stoppe applikasjonen`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         assertThrows<Exception> {
             testRapid.sendTestMessage(
@@ -319,7 +320,7 @@ class OntologiTest {
     @Test
     fun `urlencode kompetanser`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(
             behovsMelding(
@@ -336,7 +337,7 @@ class OntologiTest {
     @Test
     fun `urlencode stillingstitler`() {
         val testRapid = TestRapid()
-        startApp("http://localhost:8082", testRapid)
+        startApp(wireMock.baseUrl(), testRapid)
 
         testRapid.sendTestMessage(
             behovsMelding(

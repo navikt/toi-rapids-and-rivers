@@ -13,11 +13,16 @@ repositories {
     maven("https://packages.confluent.io/maven/")
 }
 
-val slf4jVersion = "2.0.20"
-val logbackVersion = "1.6.5"
-val logstashLogbackEncoderVersion = "9.0"
-val junitJupiterVersion = "6.1.3"
-val assertjVersion = "3.27.7"
+// Versjonene ligger i gradle/libs.versions.toml, så Dependabot kan oppdatere dem
+val libs = the<VersionCatalogsExtension>().named("libs")
+fun versjon(navn: String): String = libs.findVersion(navn).get().requiredVersion
+
+val slf4jVersion = versjon("slf4j")
+val logbackVersion = versjon("logback")
+val logstashLogbackEncoderVersion = versjon("logstash-logback-encoder")
+val junitJupiterVersion = versjon("junit-jupiter")
+val junitPlatformVersion = versjon("junit-platform")
+val assertjVersion = versjon("assertj")
 
 dependencies {
     constraints {
@@ -46,7 +51,7 @@ dependencies {
             version { require(junitJupiterVersion) }
         }
         testRuntimeOnly("org.junit.platform:junit-platform-launcher") {
-            version { require(junitJupiterVersion) }
+            version { require(junitPlatformVersion) }
         }
     }
 

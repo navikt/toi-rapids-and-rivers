@@ -3,6 +3,7 @@ package no.nav.arbeidsgiver.toi.arbeidsgiver.notifikasjon
 import TEST_ACCESS_TOKEN
 import no.nav.toi.TestRapid
 import com.github.tomakehurst.wiremock.WireMockServer
+import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.*
@@ -14,13 +15,12 @@ import stubUventetStatusIRespons
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class NotifikasjonKlientLytterTest {
     private val testRapid = TestRapid()
-    private val urlNotifikasjonApi = "http://localhost:8082/api/graphql"
+    private val wiremock = WireMockServer(options().dynamicPort()).also { it.start() }
+    private val urlNotifikasjonApi = "${wiremock.baseUrl()}/api/graphql"
     private val pesostegn = "$"
 
     private val notifikasjonKlient = NotifikasjonKlient(urlNotifikasjonApi) { TEST_ACCESS_TOKEN }
     private val notifikasjonLytter = NotifikasjonLytter(testRapid, notifikasjonKlient)
-
-    private val wiremock = WireMockServer(8082).also { it.start() }
 
     @BeforeEach
     fun beforeEach() {

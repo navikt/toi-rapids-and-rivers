@@ -1,0 +1,44 @@
+name: Dependabot automerge
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions: { }
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependabot-automerge:
+    uses: navikt/toi-github-actions-workflows/.github/workflows/dependabot-automerge-gradle.yaml@v20
+    with:
+      java-version: '25'
+      # Alle appene deployes, siden en oppdatering i buildSrc eller technical-libs kan treffe alle
+      deploy-workflow-filnavn: |
+        deploy-toi-arbeidsgiver-notifikasjon.yaml
+        deploy-toi-arbeidsmarked-cv.yaml
+        deploy-toi-arbeidssoekeropplysninger.yaml
+        deploy-toi-arbeidssoekerperiode.yaml
+        deploy-toi-geografi.yaml
+        deploy-toi-helseapp.yaml
+        deploy-toi-hull-i-cv.yaml
+        deploy-toi-identmapper.yaml
+        deploy-toi-kandidat-indekser.yaml
+        deploy-toi-kvp.yaml
+        deploy-toi-livshendelse.yaml
+        deploy-toi-ontologitjeneste.yaml
+        deploy-toi-oppfolgingsinformasjon.yaml
+        deploy-toi-publiser-dir-stillinger.yaml
+        deploy-toi-publisering-til-arbeidsplassen.yaml
+        deploy-toi-sammenstille-kandidat.yaml
+        deploy-toi-siste-14a-vedtak.yaml
+        deploy-toi-siste-oppfolgingsperiode-pond.yaml
+        deploy-toi-siste-oppfolgingsperiode.yaml
+        deploy-toi-stilling-indekser.yaml
+        deploy-toi-synlighetsmotor.yaml
+        deploy-toi-veileder.yaml
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write

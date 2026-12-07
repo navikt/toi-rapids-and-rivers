@@ -13,6 +13,8 @@ on:
       - apps/toi-helseapp/**
       - .github/workflows/deploy-toi-helseapp.yaml
       - buildSrc/**
+      - gradle/libs.versions.toml
+      - gradle/wrapper/gradle-wrapper.properties
       - technical-libs/testrapid/**
       - technical-libs/logging/**
   workflow_dispatch:

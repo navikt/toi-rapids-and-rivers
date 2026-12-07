@@ -3,12 +3,13 @@ package no.nav.arbeidsgiver.toi
 import com.github.navikt.tbd_libs.rapids_and_rivers.isMissingOrNull
 import no.nav.toi.TestRapid
 import com.github.tomakehurst.wiremock.WireMockServer
+import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.*
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GeografiTest {
-    private val wireMock = WireMockServer(8082)
+    private val wireMock = WireMockServer(options().dynamicPort())
 
     @BeforeAll
     fun setup() {
@@ -178,7 +179,7 @@ class GeografiTest {
     }
 
     private fun startTestApp(testRapid: TestRapid) {
-        startApp(testRapid, "http://localhost:8082")
+        startApp(testRapid, wireMock.baseUrl())
     }
 
     private fun behovsMelding(behovListe: String, løsninger: List<Pair<String, String>> = emptyList(), postnummer: String? ="4701", geografiKode: List<String> = listOf("NO01")) = """

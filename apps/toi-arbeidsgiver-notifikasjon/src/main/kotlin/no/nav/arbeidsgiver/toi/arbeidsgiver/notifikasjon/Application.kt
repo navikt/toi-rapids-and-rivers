@@ -26,14 +26,13 @@ fun startApp(
     rapidsConnection.start()
 }
 
-fun opprettJavalin(rapidIsAlive: () -> Boolean) {
+fun opprettJavalin(rapidIsAlive: () -> Boolean, port: Int = 8301): Javalin =
     Javalin.create { config ->
         with(config.routes) {
             get("/isalive") { it.status(if (rapidIsAlive()) 200 else 500) }
             get("/template") { it.html(epostTemplate) }
         }
-    }.start(8301)
-}
+    }.start(port)
 
 fun main() {
     log.info("Starter app.")
