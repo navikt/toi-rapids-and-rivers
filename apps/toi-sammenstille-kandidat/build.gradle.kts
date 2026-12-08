@@ -1,13 +1,13 @@
-val postgresVersion = "42.7.14"
+val postgresVersion = "42.7.15"
 val hikariVersion = "6.3.3"
-val flywayVersion = "13.10.0"
+val flywayVersion = "13.13.0"
 val h2Version = "2.5.252"
-val javalinVersion = "7.2.3"
+val javalinVersion = "7.3.0"
 
 
 plugins {
     id("toi.rapids-and-rivers")
-    id("io.github.ben-manes.versions") version "0.64.0"
+    id("io.github.ben-manes.versions") version "0.67.0"
 }
 
 application {

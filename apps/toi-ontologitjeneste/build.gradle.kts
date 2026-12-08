@@ -1,6 +1,6 @@
 plugins {
     id("toi.rapids-and-rivers")
-    id("io.github.ben-manes.versions") version "0.64.0"
+    id("io.github.ben-manes.versions") version "0.67.0"
 }
 
 application {
