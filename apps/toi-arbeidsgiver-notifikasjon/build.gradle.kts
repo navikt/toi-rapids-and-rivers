@@ -1,6 +1,6 @@
 plugins {
     id("toi.rapids-and-rivers")
-    id("io.github.ben-manes.versions") version "0.64.0"
+    id("io.github.ben-manes.versions") version "0.67.0"
 }
 
 application {
@@ -8,7 +8,7 @@ application {
 }
 
 dependencies {
-    implementation("io.javalin:javalin:7.2.3")
+    implementation("io.javalin:javalin:7.3.0")
 
     testImplementation("org.wiremock:wiremock-standalone:3.13.2")
 
