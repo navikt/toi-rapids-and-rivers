@@ -19,7 +19,7 @@ dependencies {
     implementation("tools.jackson.core:jackson-databind")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("io.confluent:kafka-avro-serializer:7.9.10")
-    implementation("org.opensearch.client:opensearch-java:3.11.0") {
+    implementation("org.opensearch.client:opensearch-java:3.10.0") {
         exclude(group = "com.fasterxml.jackson.core", module = "jackson-core")
         exclude(group = "com.fasterxml.jackson.core", module = "jackson-databind")
     }
