@@ -45,7 +45,6 @@ class NotifikasjonKlientLytterTest {
               "utførtAvVeilederFornavn": "Veileder",
               "utførtAvVeilederEtternavn": "Veiledersen",
               "tidspunktForHendelse": "2023-02-09T10:37:45.108+01:00",
-              "meldingTilArbeidsgiver": "Her\nhar du noen \n fine kandidater med \"hermetegn\".",
               "stilling": {
                 "stillingstittel": "En tittel beriket av stillingapi"
               }
@@ -81,7 +80,6 @@ class NotifikasjonKlientLytterTest {
               "utførtAvVeilederFornavn": "Veileder",
               "utførtAvVeilederEtternavn": "Veiledersen",
               "tidspunktForHendelse": "2023-02-09T10:37:45.108+01:00",
-              "meldingTilArbeidsgiver": "Her har du noen fine kandidater!",
               "stilling": {
                 "stillingstittel": "En tittel beriket av stillingapi"
               }
@@ -115,7 +113,6 @@ class NotifikasjonKlientLytterTest {
               "utførtAvVeilederFornavn": "Veileder",
               "utførtAvVeilederEtternavn": "Veiledersen",
               "tidspunktForHendelse": "2023-02-09T10:37:45.108+01:00",
-              "meldingTilArbeidsgiver": "Her har du noen fine kandidater!",
               "stilling": {
                 "stillingstittel": "En tittel beriket av stillingapi"
               }
@@ -139,7 +136,6 @@ class NotifikasjonKlientLytterTest {
               "utførtAvVeilederFornavn": "Veileder",
               "utførtAvVeilederEtternavn": "Veiledersen",
               "tidspunktForHendelse": "2023-02-09T10:37:45.108+01:00",
-              "meldingTilArbeidsgiver": "Her har du noen fine kandidater!",
               "stilling": {
                 "stillingstittel": "En tittel beriket av stillingapi"
               }
@@ -165,7 +161,6 @@ class NotifikasjonKlientLytterTest {
               "utførtAvVeilederFornavn": "Veileder",
               "utførtAvVeilederEtternavn": "Veiledersen",
               "tidspunktForHendelse": "2023-02-09T10:37:45.108+01:00",
-              "meldingTilArbeidsgiver": "Her har du noen fine kandidater!",
               "stilling": {
                 "stillingstittel": "En tittel beriket av stillingapi"
               }
@@ -191,7 +186,6 @@ class NotifikasjonKlientLytterTest {
               "utførtAvVeilederFornavn": "Veileder",
               "utførtAvVeilederEtternavn": "Veiledersen",
               "tidspunktForHendelse": "2023-02-09T10:37:45.108+01:00",
-              "meldingTilArbeidsgiver": "Her\nhar du noen \n fine kandidater med \"hermetegn\".",
               "stilling": {
                   "stillingstittel": "En tittel beriket av stillingapi"
               }
