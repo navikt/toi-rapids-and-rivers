@@ -92,9 +92,10 @@ class NotifikasjonKlient(
         virksomhetsnummer: String,
         avsender: String,
         tidspunktForHendelse: ZonedDateTime,
-        meldingTilArbeidsgiver: String,
         stillingstittel: String,
     ) {
+        log.info("Forsøker å sende notifikasjon for stillingsId: $stillingsId")
+
         if (tidspunktForHendelse.isBefore(startDatoForNotifikasjoner)) {
             log.info("Sender ikke notifikasjoner til arbeidsgivere for hendelser opprettet før $startDatoForNotifikasjoner")
             return

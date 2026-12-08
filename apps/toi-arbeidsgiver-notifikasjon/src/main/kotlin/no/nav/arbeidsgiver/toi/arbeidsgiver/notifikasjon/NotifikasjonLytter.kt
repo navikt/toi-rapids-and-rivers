@@ -26,7 +26,6 @@ class NotifikasjonLytter(rapidsConnection: RapidsConnection, private val notifik
                     "utførtAvVeilederEtternavn",
                     "arbeidsgiversEpostadresser",
                     "tidspunktForHendelse",
-                    "meldingTilArbeidsgiver",
                 )
             }
         }.register(this)
@@ -40,7 +39,6 @@ class NotifikasjonLytter(rapidsConnection: RapidsConnection, private val notifik
         val utførtAvVeilederEtternavn = packet["utførtAvVeilederEtternavn"].asString()
         val arbeidsgiversEpostadresser = packet["arbeidsgiversEpostadresser"].toList().map { it.asString() }
         val tidspunktForHendelse = ZonedDateTime.parse(packet["tidspunktForHendelse"].asString())
-        val meldingTilArbeidsgiver = packet["meldingTilArbeidsgiver"].asString()
         val stillingstittel = packet["stilling.stillingstittel"].asString()
 
         notifikasjonKlient.sendNotifikasjon(
@@ -50,7 +48,6 @@ class NotifikasjonLytter(rapidsConnection: RapidsConnection, private val notifik
             virksomhetsnummer = virksomhetsnummer,
             avsender = "$utførtAvVeilederFornavn $utførtAvVeilederEtternavn",
             tidspunktForHendelse = tidspunktForHendelse,
-            meldingTilArbeidsgiver = meldingTilArbeidsgiver,
             stillingstittel = stillingstittel
         )
     }
