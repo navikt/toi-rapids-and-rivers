@@ -9,6 +9,6 @@ application {
 dependencies {
     implementation(project(":technical-libs:logging"))
     implementation(project(":technical-libs:http"))
-    implementation("no.nav.security:token-client-core:6.0.13")
+    implementation("no.nav.security:token-client-core:7.1.2")
     testImplementation("com.github.tomakehurst:wiremock-jre8:3.0.1")
 }
