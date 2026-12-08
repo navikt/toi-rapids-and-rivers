@@ -14,9 +14,9 @@ dependencies {
     implementation("io.confluent:kafka-avro-serializer:8.3.2")
     implementation("io.javalin:javalin:7.2.3")
     implementation("tools.jackson.module:jackson-module-kotlin:3.2.3")
-    implementation("no.nav.security:token-validation-core:6.0.13")
+    implementation("no.nav.security:token-validation-core:7.1.2")
 
-    testImplementation("no.nav.security:mock-oauth2-server:6.0.5")
+    testImplementation("no.nav.security:mock-oauth2-server:8.0.0")
     testImplementation("org.wiremock:wiremock-standalone:3.13.2")
     testImplementation("org.apache.avro:avro-compiler:1.12.2")
 }
