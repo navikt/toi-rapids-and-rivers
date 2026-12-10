@@ -16,7 +16,7 @@ dependencies {
     implementation("com.zaxxer:HikariCP:7.1.0")
     implementation("io.javalin:javalin:7.3.0")
     implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
-    implementation("no.nav.security:token-validation-core:7.1.2")
+    implementation("no.nav.security:token-validation-core:7.1.3")
     implementation("no.nav.common:audit-log:4.2026.12.08_09.15-4a43e40fcebc")
 
     testImplementation("no.nav.security:mock-oauth2-server:8.0.1")
