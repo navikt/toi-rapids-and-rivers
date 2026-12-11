@@ -22,6 +22,10 @@ spec:
   replicas:
     min: 1
     max: {{ max_replicas }}
+    scalingStrategy:
+      cpu:
+        thresholdPercentage: 50
+      scaleUpStabilizationWindowSeconds: 300
   resources:
     limits:
       memory: 4096Mi

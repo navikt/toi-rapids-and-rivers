@@ -24,6 +24,10 @@ spec:
   replicas:
     min: {{ min_replicas }}
     max: {{ max_replicas }}
+    scalingStrategy:
+      cpu:
+        thresholdPercentage: 50
+      scaleUpStabilizationWindowSeconds: 300
   strategy:
     type: Recreate
   resources:
