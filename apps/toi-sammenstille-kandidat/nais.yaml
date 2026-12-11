@@ -13,6 +13,11 @@ spec:
   liveness:
     port: 8080
     path: /isalive
+  startup:
+    path: /isalive
+    port: 8080
+    periodSeconds: 5
+    failureThreshold: 30
   readiness:
     port: 8080
     path: /isready
