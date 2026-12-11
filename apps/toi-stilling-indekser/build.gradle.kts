@@ -23,7 +23,7 @@ dependencies {
         exclude(group = "com.fasterxml.jackson.core", module = "jackson-core")
         exclude(group = "com.fasterxml.jackson.core", module = "jackson-databind")
     }
-    implementation("org.apache.httpcomponents.client5:httpclient5:5.6.5")
+    implementation("org.apache.httpcomponents.client5:httpclient5:5.6.6")
 
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:testcontainers-elasticsearch")
