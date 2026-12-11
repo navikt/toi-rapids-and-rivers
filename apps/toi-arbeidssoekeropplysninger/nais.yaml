@@ -10,6 +10,10 @@ spec:
   port: 8080
   liveness:
     path: /isalive
+  startup:
+    path: /isalive
+    periodSeconds: 5
+    failureThreshold: 30
   readiness:
     path: /isready
   leaderElection: true

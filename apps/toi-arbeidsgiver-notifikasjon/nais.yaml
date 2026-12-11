@@ -12,6 +12,10 @@ spec:
     - {{ ingress }}
   liveness:
     path: /isalive
+  startup:
+    path: /isalive
+    periodSeconds: 5
+    failureThreshold: 30
   readiness:
     port: 8080
     path: /isready
