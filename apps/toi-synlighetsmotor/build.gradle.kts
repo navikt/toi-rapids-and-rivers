@@ -19,6 +19,6 @@ dependencies {
     implementation("no.nav.security:token-validation-core:7.1.3")
     implementation("no.nav.common:audit-log:4.2026.12.13_19.02-ca6db90ababc")
 
-    testImplementation("no.nav.security:mock-oauth2-server:8.0.1")
+    testImplementation("no.nav.security:mock-oauth2-server:8.1.0")
     testImplementation("com.h2database:h2:2.5.252")
 }
