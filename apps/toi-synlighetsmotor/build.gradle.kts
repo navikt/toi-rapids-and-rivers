@@ -6,7 +6,7 @@ application {
     mainClass.set("no.nav.arbeidsgiver.toi.ApplicationKt")
 }
 
-private val flywayVersion = "13.13.0"
+private val flywayVersion = "13.14.0"
 
 dependencies {
     implementation(project(":technical-libs:logging"))
