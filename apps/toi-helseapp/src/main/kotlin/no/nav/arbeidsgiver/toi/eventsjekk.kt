@@ -109,7 +109,7 @@ class SisteEvent(private val eventName: String, private val duration: Duration, 
     override fun compareTo(other: SisteEvent) = duration.compareTo(other.duration)
 
     fun erUtdatert() = duration > grenseverdiForAlarm(eventName) &&
-            (duration > Duration.ofDays(1) ||
+            (duration > Duration.ofDays(if(LocalDate.now().dayOfWeek == DayOfWeek.MONDAY) 3 else 1) ||
                     time.isAfter(LocalTime.of(startAvDag, 0).plus(grenseverdiForAlarm(eventName))))
 
 
