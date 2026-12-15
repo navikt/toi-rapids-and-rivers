@@ -84,7 +84,7 @@ class PdlKlient(
             } catch (e: HttpTimeoutException) {
                 throw e
             } catch (e: IOException) {
-                log.warn("Nettverksfeil mot PDL i forsøk ${indeks + 1}, prøver på nytt: ${e.javaClass.simpleName}: ${e.message}")
+                log.warn("Nettverksfeil mot PDL i forsøk ${indeks + 1}, prøver på nytt: ${e.javaClass.simpleName}")
                 Thread.sleep(ventetid.toMillis())
             }
         }
