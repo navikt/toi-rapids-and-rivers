@@ -6,6 +6,7 @@ import no.nav.person.pdl.leesah.adressebeskyttelse.Gradering
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.module.kotlin.jacksonMapperBuilder
 import tools.jackson.module.kotlin.readValue
+import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -13,6 +14,7 @@ import java.net.http.HttpResponse
 import java.time.Duration
 
 private val timeout = Duration.ofSeconds(15)
+private val ventetiderMellomForsøk = listOf(Duration.ofMillis(200), Duration.ofMillis(400))
 
 private val httpClient: HttpClient = HttpClient.newBuilder()
     .version(HttpClient.Version.HTTP_1_1)
@@ -41,7 +43,7 @@ class PdlKlient(private val pdlUrl: String, private val accessTokenClient: Acces
             .build()
 
         val respons = try {
-            val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+            val response = sendMedRetry(request)
             if (response.statusCode() !in 200..299) {
                 throw RuntimeException("Uventet statuskode ${response.statusCode()}")
             }
@@ -66,6 +68,19 @@ class PdlKlient(private val pdlUrl: String, private val accessTokenClient: Acces
             ?.map { it.ident }
             ?.associateWith { gradering }
             ?: behandleErrorFraPDL(respons.errors, ident)
+    }
+
+    // Gjenbrukte keep-alive-tilkoblinger kan være lukket av motparten, noe som gir IOException ved første kall
+    private fun sendMedRetry(request: HttpRequest): HttpResponse<String> {
+        ventetiderMellomForsøk.forEachIndexed { indeks, ventetid ->
+            try {
+                return httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+            } catch (e: IOException) {
+                log.warn("Nettverksfeil mot PDL i forsøk ${indeks + 1}, prøver på nytt: ${e.javaClass.simpleName}: ${e.message}")
+                Thread.sleep(ventetid.toMillis())
+            }
+        }
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString())
     }
 
     fun diskresjonsHendelseForIdent(ident: String) = kallPdl(ident)

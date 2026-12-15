@@ -4,6 +4,8 @@ import AdressebeskyttelseLytter
 import no.nav.toi.TestRapid
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock
+import com.github.tomakehurst.wiremock.http.Fault
+import com.github.tomakehurst.wiremock.stubbing.Scenario
 import no.nav.person.pdl.leesah.Endringstype
 import no.nav.person.pdl.leesah.Personhendelse
 import no.nav.person.pdl.leesah.adressebeskyttelse.Adressebeskyttelse
@@ -11,6 +13,7 @@ import no.nav.person.pdl.leesah.adressebeskyttelse.Gradering
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.*
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -279,6 +282,40 @@ class HåndterPersonhendelserTest {
         stubPdlOtherError(ident)
         assertThatThrownBy { pdlKlient.hentGraderingPerAktørId(ident) }
             .hasMessageContaining("Klarte ikke å hente gradering fra PDL-respons")
+    }
+
+    @Test
+    fun `sjekk at hentGraderingPerAktørId prøver på nytt når tilkoblingen ikke gir svar`() {
+        val ident = "555555555"
+        stubOAtuh()
+        wiremock.stubPdl(ident = ident)
+        wiremock.stubFor(
+            WireMock.post(WireMock.urlEqualTo("/graphql"))
+                .atPriority(1)
+                .inScenario("tom respons")
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(WireMock.aResponse().withFault(Fault.EMPTY_RESPONSE))
+                .willSetStateTo("svarer")
+        )
+
+        val resultat = pdlKlient.hentGraderingPerAktørId(ident)
+
+        assertThat(resultat).containsEntry(ident, Gradering.STRENGT_FORTROLIG.name)
+        wiremock.verify(2, WireMock.postRequestedFor(WireMock.urlEqualTo("/graphql")))
+    }
+
+    @Test
+    fun `sjekk at hentGraderingPerAktørId kaster exception når alle forsøk feiler`() {
+        stubOAtuh()
+        wiremock.stubFor(
+            WireMock.post(WireMock.urlEqualTo("/graphql"))
+                .willReturn(WireMock.aResponse().withFault(Fault.EMPTY_RESPONSE))
+        )
+
+        assertThatThrownBy { pdlKlient.hentGraderingPerAktørId("666666666") }
+            .hasMessage("Noe feil skjedde ved henting av diskresjonskode: ")
+            .hasRootCauseInstanceOf(IOException::class.java)
+        wiremock.verify(3, WireMock.postRequestedFor(WireMock.urlEqualTo("/graphql")))
     }
 
     @Test
