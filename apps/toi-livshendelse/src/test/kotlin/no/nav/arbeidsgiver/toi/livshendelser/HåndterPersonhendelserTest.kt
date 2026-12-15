@@ -14,6 +14,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.*
 import java.io.IOException
+import java.net.http.HttpTimeoutException
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -316,6 +318,28 @@ class HåndterPersonhendelserTest {
             .hasMessage("Noe feil skjedde ved henting av diskresjonskode: ")
             .hasRootCauseInstanceOf(IOException::class.java)
         wiremock.verify(3, WireMock.postRequestedFor(WireMock.urlEqualTo("/graphql")))
+    }
+
+    @Test
+    fun `sjekk at hentGraderingPerAktørId ikke prøver på nytt ved timeout`() {
+        val ident = "777777777"
+        stubOAtuh()
+        wiremock.stubPdl(ident = ident)
+        wiremock.stubFor(
+            WireMock.post(WireMock.urlEqualTo("/graphql"))
+                .atPriority(1)
+                .willReturn(WireMock.aResponse().withStatus(200).withFixedDelay(2000))
+        )
+        val klientMedKortTimeout = PdlKlient(
+            "http://localhost:$pdlPort/graphql",
+            AccessTokenClient(envs),
+            requestTimeout = Duration.ofMillis(300),
+        )
+
+        assertThatThrownBy { klientMedKortTimeout.hentGraderingPerAktørId(ident) }
+            .hasMessage("Noe feil skjedde ved henting av diskresjonskode: ")
+            .hasRootCauseInstanceOf(HttpTimeoutException::class.java)
+        wiremock.verify(1, WireMock.postRequestedFor(WireMock.urlEqualTo("/graphql")))
     }
 
     @Test
