@@ -14,6 +14,10 @@ val consumerConfig = mapOf(
 
     ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG to "false",
     ConsumerConfig.AUTO_OFFSET_RESET_CONFIG to "earliest",
+    // Hele batchen behandles før neste poll. Et PDL-oppslag tar i verste fall ca. 46 s (3 forsøk à 15 s),
+    // så 5 poster gir høyst ca. 230 s, under max.poll.interval.ms på 300 s.
+    ConsumerConfig.MAX_POLL_RECORDS_CONFIG to "5",
+    ConsumerConfig.MAX_POLL_INTERVAL_MS_CONFIG to "300000",
     ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG to StringDeserializer::class.java.name,
     ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG to KafkaAvroDeserializer::class.java.name,
 
