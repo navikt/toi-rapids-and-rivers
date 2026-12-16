@@ -1,14 +1,16 @@
 # HPA og Kafka-last i rapids-appene
 
-Analyse av hvordan HPA skalerer rapids-appene i `prod-gcp`, sett opp mot trafikken på `toi.rapid-1`. Tallene gjelder 4.–11. desember 2026 og er hentet fra Mimir. Ingenting er endret.
+Analyse av hvordan HPA skalerer rapids-appene i `prod-gcp`, sett opp mot trafikken på `toi.rapid-1`. Tallene gjelder 4.–11. desember 2026 og er hentet fra Mimir. Stabiliseringsvinduet ble innført i PR [#279](https://github.com/navikt/toi-rapids-and-rivers/pull/279), og effekten er målt i «Resultat etter endringen».
 
 ## Kort fortalt
 
 HPA skalerer de største rapids-appene opp 120–190 ganger i uka, men det ser ikke ut til at kapasiteten trengs. Apper som er låst til én replika, holder like godt følge med rapiden og har lavere lag. Skaleringen skyldes at terskelen er satt for lavt: 50 % av en CPU-request på 100m, altså 50m. Det gir mange JVM-oppstarter og rebalanseringer av consumer-gruppene, uten målbar gevinst.
 
-## Oppsett i dag
+Etter at vinduet på 300 s kom i prod 11. desember, skalerte appene opp 3 ganger på to hverdager med nesten lik trafikk, mot 953 ganger uka før. CPU gikk ned fra 76 til 15 kjernetimer, og lag holdt seg lavt.
 
-- Ingen av rapids-appene har `replicas.scalingStrategy`. Nais bruker da standardregelen: HPA skalerer opp når CPU-bruken går over 50 % av request.
+## Oppsett før endringen
+
+- Før PR #279 hadde ingen av rapids-appene `replicas.scalingStrategy`. Nais brukte da standardregelen: HPA skalerer opp når CPU-bruken går over 50 % av request.
 - `toi.rapid-1` har 6 partisjoner. Flere enn 6 consumere i samme gruppe får ingen partisjoner.
 
 | `max` i prod | Apper |
@@ -164,6 +166,48 @@ Anbefaling:
 - Appen hadde rundt 200 restarts på 7 døgn, 1–8 per pod fordelt på 7 ReplicaSets, alle med `last_terminated_reason=Error`. Poddene som ble deployet med startup-proben i PR [#278](https://github.com/navikt/toi-rapids-and-rivers/pull/278) har 0 restarts så langt (få timer data).
 - Vurdering: restartene ga gjentatt oppstarts-CPU og løftet CPU-bruken mens trafikken var normal. Mønsteret ligner problemet startup-proben løser, men årsaken til hver restart er ikke verifisert. Følg med på restarts og CPU de neste dagene. Et stabiliseringsvindu hjelper ikke her, fordi lasten var vedvarende.
 
+## Resultat etter endringen
+
+`scaleUpStabilizationWindowSeconds: 300` kom i prod 11. desember kl. 16:54 med PR [#279](https://github.com/navikt/toi-rapids-and-rivers/pull/279). Ingen manifester er endret etter det. Tallene gjelder de 10 appene med HPA, sammenlignet med samme ukedager og klokkeslett uka før.
+
+Mandag 14. desember kl. 08:15–09:45 var det problemer i prod-clusteret. Nais' trace-lagring (`tempo-ingester`) brukte opp minnet på flere noder, og nodene ble `NotReady`. Podder på disse nodene ble flyttet eller startet på nytt, også flere av appene våre. Appene våre var stabile igjen rundt kl. 09:45. Periodene er valgt slik at cluster-problemene er holdt utenfor:
+
+- Helg: fredag kl. 17:30 til mandag kl. 07:00.
+- Hverdager: mandag kl. 10:00 til onsdag kl. 12:00.
+
+| | Helg før | Helg etter | Hverdager før | Hverdager etter |
+|---|---|---|---|---|
+| Meldinger på `toi.rapid-1` | 231 000 | 184 000 | 1 002 000 | 961 000 |
+| Oppskaleringer | 298 | 0 | 953 | 3 |
+| Ekstra pod-timer over `min` | 121 | 0 | 607 | 4 |
+| CPU, kjernetimer | 26 | 10 | 76 | 15 |
+| Restarts | 589 | 9 | 942 | 14 |
+| Maks podder per app | 5–6 | `min` | 5–6 | 1–2 |
+
+Trafikken var 20 % lavere i helgen etter og 4 % lavere på hverdagene etter. Det forklarer ikke at oppskaleringene nesten forsvant.
+
+Alle appene lå på `min` gjennom helgen etter endringen. De tre oppskaleringene på hverdagene var mandag, og ingen gikk over 2 podder:
+
+- `toi-geografi` lå på 2 podder allerede kl. 10:00, etter at HPA skalerte den opp under cluster-problemene.
+- `toi-ontologitjeneste` og `toi-siste-oppfolgingsperiode-pond` skalerte opp kl. 13:40 og var tilbake på 1 pod innen kl. 15:40.
+
+Lag etter endringen:
+
+- p99 er 0 for alle appene i begge periodene. Uka før var p99 på hverdagene 11–100 meldinger.
+- På hverdagene var høyeste topp 7 474 meldinger i `toi-kandidat-indekser` tirsdag kl. 00:09. Den var under 300 igjen kl. 00:20, uten oppskalering. `toi-sammenstille-kandidat` hadde en topp på 4 669 kl. 03:04. Begge toppene kom fra batchtrafikk om natta.
+- Uka før var høyeste topp på hverdagene 4 792 meldinger, også i `toi-kandidat-indekser`.
+- Summert over appene lå lag over 500 i 14 minutter på hverdagene etter, mot 16 minutter uka før.
+- I helgen var høyeste lag 1 726 meldinger i `toi-identmapper`, og den lå over 500 i ett minutt. Uka før var høyeste 2 366, i `toi-sammenstille-kandidat`.
+- Eldste melding ventet maks 200 s, det samme som uka før.
+- `toi-arbeidsgiver-notifikasjon` er holdt utenfor lagtallene for hverdagene før. Tirsdag 8. desember kl. 12:11–12:40 hadde den lag på 2,2 millioner meldinger, og eldste melding var 3,7 døgn gammel. Det har ikke noe med HPA å gjøre.
+
+Restarts:
+
+- 12 av de 14 på hverdagene var i `toi-livshendelse`, tirsdag ettermiddag. Det er samme kjente feil som før.
+- Nedgangen i restarts skyldes også startup-proben i PR [#278](https://github.com/navikt/toi-rapids-and-rivers/pull/278), som kom samme dag. Periodene før er fra før begge endringene.
+
+Vurdering: vinduet fjerner nesten all kortvarig oppskalering, og lag øker ikke. CPU-terskelen trenger ikke endres nå.
+
 ## Forbehold og metode
 
 - Kafka-metrikkene (`kafka_consumergroup_group_*` fra klag-exporter) inneholder både dev og prod. Tallene er filtrert på `k8s_cluster_name="prod"`.
@@ -172,3 +216,4 @@ Anbefaling:
 - `kube_deployment_spec_replicas` har flere serier per deployment og er aggregert med `max by (deployment)`.
 - CPU og replikaer er regnet med subquery og 5 minutters steg. Lag er regnet med 1 minutts steg.
 - Varigheten over terskelen er regnet fra `rate(container_cpu_usage_seconds_total[1m])` med 30 sekunders steg. HPA leser CPU fra metrics-server med et annet vindu, så enkelte perioder kan telles annerledes.
+- Resultatene etter endringen sammenligner like ukedager og klokkeslett. Helgen slutter mandag kl. 07:00 og hverdagene starter mandag kl. 10:00, slik at cluster-problemene mandag kl. 08:15–09:45 ikke er med. Oppskaleringer er talt som minutter der ønsket antall replikaer økte.
