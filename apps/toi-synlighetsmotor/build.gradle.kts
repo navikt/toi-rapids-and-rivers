@@ -17,7 +17,7 @@ dependencies {
     implementation("io.javalin:javalin:7.3.0")
     implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
     implementation("no.nav.security:token-validation-core:7.1.5")
-    implementation("no.nav.common:audit-log:4.2026.12.14_07.06-d06941cba263")
+    implementation("no.nav.common:audit-log:4.2026.12.15_09.08-865fd52fdb23")
 
     testImplementation("no.nav.security:mock-oauth2-server:8.1.0")
     testImplementation("com.h2database:h2:2.5.252")
