@@ -6,13 +6,16 @@ import no.nav.person.pdl.leesah.adressebeskyttelse.Gradering
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.module.kotlin.jacksonMapperBuilder
 import tools.jackson.module.kotlin.readValue
+import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.net.http.HttpTimeoutException
 import java.time.Duration
 
 private val timeout = Duration.ofSeconds(15)
+private val ventetiderMellomForsøk = listOf(Duration.ofMillis(200), Duration.ofMillis(400))
 
 private val httpClient: HttpClient = HttpClient.newBuilder()
     .version(HttpClient.Version.HTTP_1_1)
@@ -24,7 +27,11 @@ private val objectMapper = jacksonMapperBuilder()
     .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
     .build()
 
-class PdlKlient(private val pdlUrl: String, private val accessTokenClient: AccessTokenClient) {
+class PdlKlient(
+    private val pdlUrl: String,
+    private val accessTokenClient: AccessTokenClient,
+    private val requestTimeout: Duration = timeout,
+) {
     private val teamlog = teamlog(log)
 
     fun hentGraderingPerAktørId(ident: String): Map<String, String> {
@@ -32,7 +39,7 @@ class PdlKlient(private val pdlUrl: String, private val accessTokenClient: Acces
         val graphql = lagGraphQLSpørring(ident)
 
         val request = HttpRequest.newBuilder(URI(pdlUrl))
-            .timeout(timeout)
+            .timeout(requestTimeout)
             .header("Content-Type", "application/json")
             .header("Tema", "GEN")
             .header("Behandlingsnummer", "B346")
@@ -41,7 +48,7 @@ class PdlKlient(private val pdlUrl: String, private val accessTokenClient: Acces
             .build()
 
         val respons = try {
-            val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+            val response = sendMedRetry(request)
             if (response.statusCode() !in 200..299) {
                 throw RuntimeException("Uventet statuskode ${response.statusCode()}")
             }
@@ -66,6 +73,22 @@ class PdlKlient(private val pdlUrl: String, private val accessTokenClient: Acces
             ?.map { it.ident }
             ?.associateWith { gradering }
             ?: behandleErrorFraPDL(respons.errors, ident)
+    }
+
+    // Gjenbrukte keep-alive-tilkoblinger kan være lukket av motparten, noe som gir IOException ved første kall.
+    // Timeout prøves ikke på nytt, for å ikke forlenge behandlingstiden ut over Kafkas poll-intervall.
+    private fun sendMedRetry(request: HttpRequest): HttpResponse<String> {
+        ventetiderMellomForsøk.forEachIndexed { indeks, ventetid ->
+            try {
+                return httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+            } catch (e: HttpTimeoutException) {
+                throw e
+            } catch (e: IOException) {
+                log.warn("Nettverksfeil mot PDL i forsøk ${indeks + 1}, prøver på nytt: ${e.javaClass.simpleName}")
+                Thread.sleep(ventetid.toMillis())
+            }
+        }
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString())
     }
 
     fun diskresjonsHendelseForIdent(ident: String) = kallPdl(ident)
