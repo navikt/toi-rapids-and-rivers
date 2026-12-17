@@ -8,7 +8,7 @@ application {
 
 dependencies {
     implementation(project(":technical-libs:logging"))
-    implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
+    implementation("tools.jackson.module:jackson-module-kotlin:3.3.1")
 
     implementation("org.apache.kafka:kafka-streams:4.4.0")
     implementation("io.javalin:javalin:7.3.0")
