@@ -7,7 +7,7 @@ application {
     mainClass.set("no.nav.toi.stilling.indekser.ApplicationKt")
 }
 
-val jackson3Version = "3.3.0"
+val jackson3Version = "3.3.1"
 val jsonUnitVersion = "6.4.1"
 dependencies {
     implementation(project(":technical-libs:logging"))

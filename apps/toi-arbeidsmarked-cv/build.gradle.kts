@@ -12,7 +12,7 @@ dependencies {
 
     implementation(project(":technical-libs:logging"))
     implementation("io.confluent:kafka-avro-serializer:8.3.2")
-    implementation("tools.jackson.core:jackson-databind:3.3.0")
+    implementation("tools.jackson.core:jackson-databind:3.3.1")
     implementation("org.apache.avro:avro:1.12.2")
     testImplementation("org.apache.avro:avro-idl:1.12.2")
     testImplementation("org.apache.avro:avro-compiler:1.12.2")

@@ -15,8 +15,8 @@ dependencies {
     runtimeOnly("org.flywaydb:flyway-database-postgresql:$flywayVersion")
     implementation("com.zaxxer:HikariCP:7.1.0")
     implementation("io.javalin:javalin:7.3.0")
-    implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
-    implementation("no.nav.security:token-validation-core:7.1.5")
+    implementation("tools.jackson.module:jackson-module-kotlin:3.3.1")
+    implementation("no.nav.security:token-validation-core:7.1.6")
     implementation("no.nav.common:audit-log:4.2026.12.15_09.08-865fd52fdb23")
 
     testImplementation("no.nav.security:mock-oauth2-server:8.1.0")

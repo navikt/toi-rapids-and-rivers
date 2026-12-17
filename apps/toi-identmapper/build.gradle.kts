@@ -11,7 +11,7 @@ private val flywayVersion = "13.14.0"
 
 dependencies {
     implementation(project(":technical-libs:logging"))
-    implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
+    implementation("tools.jackson.module:jackson-module-kotlin:3.3.1")
     implementation("org.apache.avro:avro:1.12.2")
     testImplementation("org.apache.avro:avro-idl:1.12.2")
     implementation("io.confluent:kafka-avro-serializer:8.3.2")
