@@ -10,7 +10,7 @@ application {
 dependencies {
     implementation("io.javalin:javalin:7.3.0")
 
-    testImplementation("org.wiremock:wiremock-standalone:3.13.2")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
 
     implementation(project(":technical-libs:logging"))
 }

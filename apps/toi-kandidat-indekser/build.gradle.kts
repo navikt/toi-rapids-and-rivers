@@ -25,6 +25,6 @@ dependencies {
     testImplementation("no.nav.arbeid.pam:pam-ansettelseskodeverk:$pamAnsettelseskodeverkVersion")
     testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("io.mockk:mockk-agent-jvm:1.14.13")
-    testImplementation("org.wiremock:wiremock-standalone:3.13.2")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testImplementation("net.javacrumbs.json-unit:json-unit-assertj:$jsonUnitVersion")
 }

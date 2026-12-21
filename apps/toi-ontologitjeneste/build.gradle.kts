@@ -10,5 +10,5 @@ application {
 dependencies {
     implementation(project(":technical-libs:logging"))
     implementation("org.ehcache:ehcache:3.12.0")
-    testImplementation("org.wiremock:wiremock-standalone:3.13.2")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
 }

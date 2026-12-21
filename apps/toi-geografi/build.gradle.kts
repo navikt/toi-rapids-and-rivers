@@ -8,6 +8,6 @@ application {
 
 dependencies {
     implementation(project(":technical-libs:logging"))
-    implementation("org.apache.httpcomponents.client5:httpclient5:5.6.6")
+    implementation("org.apache.httpcomponents.client5:httpclient5:5.7")
     testImplementation("com.github.tomakehurst:wiremock-jre8:3.0.1")
 }
