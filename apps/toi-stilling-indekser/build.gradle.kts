@@ -23,13 +23,13 @@ dependencies {
         exclude(group = "com.fasterxml.jackson.core", module = "jackson-core")
         exclude(group = "com.fasterxml.jackson.core", module = "jackson-databind")
     }
-    implementation("org.apache.httpcomponents.client5:httpclient5:5.6.6")
+    implementation("org.apache.httpcomponents.client5:httpclient5:5.7")
 
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:testcontainers-elasticsearch")
     testImplementation("org.testcontainers:testcontainers-kafka")
     testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("org.apache.avro:avro-compiler:1.12.2")
-    testImplementation("org.wiremock:wiremock-standalone:3.13.2")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testImplementation("net.javacrumbs.json-unit:json-unit-assertj:$jsonUnitVersion")
 }
