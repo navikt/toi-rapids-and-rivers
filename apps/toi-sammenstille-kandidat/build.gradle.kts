@@ -1,7 +1,7 @@
 val postgresVersion = "42.7.15"
 val hikariVersion = "7.1.0"
 val flywayVersion = "13.15.0"
-val h2Version = "2.5.252"
+val h2Version = "2.6.260"
 val javalinVersion = "7.3.0"
 
 
