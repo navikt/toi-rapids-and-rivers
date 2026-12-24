@@ -21,7 +21,7 @@ dependencies {
     implementation("org.flywaydb:flyway-core:$flywayVersion")
     runtimeOnly("org.flywaydb:flyway-database-postgresql:$flywayVersion")
     implementation("com.zaxxer:HikariCP:7.1.0")
-    testImplementation("com.h2database:h2:2.5.252")
+    testImplementation("com.h2database:h2:2.6.260")
     testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testImplementation("org.apache.avro:avro-compiler:1.12.2")
 }
