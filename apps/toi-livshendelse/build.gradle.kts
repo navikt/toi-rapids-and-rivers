@@ -16,7 +16,7 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin:3.3.1")
     implementation("no.nav.security:token-validation-core:7.1.10")
 
-    testImplementation("no.nav.security:mock-oauth2-server:8.1.0")
+    testImplementation("no.nav.security:mock-oauth2-server:8.1.1")
     testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testImplementation("org.apache.avro:avro-compiler:1.12.2")
 }
